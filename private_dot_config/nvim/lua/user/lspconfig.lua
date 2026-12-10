@@ -151,10 +151,15 @@ for _, server in pairs(servers) do
 		}
 	end
 
+	if "clangd" == server then
+		lsp_opts.cmd = { "clangd", "--query-driver=**/.platformio/packages/toolchain-*/bin/*" }
+	end
+
 	vim.lsp.config(server, {
 		capabilities = default_capabilities,
 		on_attach = lsp_opts.on_attach,
 		settings = lsp_opts.settings,
+		cmd = lsp_opts.cmd,
 	})
 	vim.lsp.enable(server)
 end
