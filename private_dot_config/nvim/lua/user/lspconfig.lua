@@ -2,7 +2,29 @@
 -- if not has_cmp then
 -- 	return
 -- end
---
+
+-- Workaround for null error data in LSP diagnostics.
+local Client = require("vim.lsp.client")
+local request = Client.request
+
+function Client:request(method, params, handler, bufnr)
+	if method == "textDocument/diagnostic" or method == "workspace/diagnostic" then
+		local original_handler = handler or self.handlers[method] or vim.lsp.handlers[method]
+
+		if original_handler then
+			handler = function(err, result, ctx, ...)
+				if err and err.data == vim.NIL then
+					err.data = nil
+				end
+
+				return original_handler(err, result, ctx, ...)
+			end
+		end
+	end
+
+	return request(self, method, params, handler, bufnr)
+end
+
 -- local default_capabilities = cmp_nvim_lsp.default_capabilities()
 local default_capabilities = require("blink.cmp").get_lsp_capabilities()
 
