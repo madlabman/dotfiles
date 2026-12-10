@@ -97,12 +97,12 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- blink on yank
-vim.api.nvim_create_autocmd("TextYankPost", {
-	group = vim.api.nvim_create_augroup("YankHighlight", { clear = true }),
+-- blink on yank and put
+vim.api.nvim_create_autocmd({"TextYankPost", "TextPutPost"}, {
+	group = vim.api.nvim_create_augroup("YankPutHighlight", { clear = true }),
 	pattern = "*",
 	callback = function()
-		vim.highlight.on_yank({
+		vim.hl.hl_op({
 			higroup = "DiffDelete",
 			timeout = 150,
 		})
