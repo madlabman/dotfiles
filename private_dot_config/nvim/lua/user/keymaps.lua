@@ -37,6 +37,7 @@ keymap("n", "<leader>h", ":bprevious<cr>", opts)
 
 -- copy to system clipboard
 keymap("v", "Y", '"+y', opts)
+keymap("v", "<C-c>", '"+y', opts)
 
 -- paste over currently selected text without yanking it
 keymap("v", "p", '"_dP', opts)
