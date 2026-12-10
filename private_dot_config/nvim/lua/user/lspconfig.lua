@@ -6,11 +6,23 @@
 -- local default_capabilities = cmp_nvim_lsp.default_capabilities()
 local default_capabilities = require("blink.cmp").get_lsp_capabilities()
 
+local function solidity_root(name, markers)
+	return function(bufnr, on_dir)
+		if (vim.env.SOLIDITY_LSP or "forge") ~= name then
+			return
+		end
+		local root = vim.fs.root(bufnr, markers)
+		if root then
+			on_dir(root)
+		end
+	end
+end
+
 -- https://github.com/Ackee-Blockchain/wake
 vim.lsp.config("wake", {
 	cmd = { "eth_wake_lsp" },
 	filetypes = { "solidity" },
-	root_markers = { "foundry.toml", "wake.toml" },
+	root_dir = solidity_root("wake", { "foundry.toml", "wake.toml" }),
 	settings = {
 		wake = {
 			configuration = {
@@ -33,6 +45,12 @@ vim.lsp.config("wake", {
 	},
 })
 
+vim.lsp.config("forge", {
+	cmd = { "forge", "lsp", "--stdio" },
+	filetypes = { "solidity" },
+	root_dir = solidity_root("forge", { "foundry.toml", ".git" }),
+})
+
 local servers = {
 	"gopls",
 	"jdtls",
@@ -44,6 +62,7 @@ local servers = {
 	"taplo",
 	"terraformls",
 	"wake",
+	"forge",
 }
 
 -- Use an on_attach function to only map the following keys
