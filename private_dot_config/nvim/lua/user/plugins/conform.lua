@@ -13,6 +13,7 @@ return {
 				python = { "ruff_organize_imports", "ruff_format" },
 				javascript = { "eslint_d", "prettier" },
 				typescript = { "eslint_d", "prettier" },
+				c = { "clang-format" },
 				cpp = { "clang-format" },
 				json = { "prettier" },
 				toml = { "taplo" },
