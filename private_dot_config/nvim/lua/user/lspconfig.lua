@@ -73,6 +73,19 @@ vim.lsp.config("forge", {
 	root_dir = solidity_root("forge", { "foundry.toml", ".git" }),
 })
 
+vim.lsp.config("clangd", {
+	cmd = { "clangd", "--query-driver=**/.platformio/packages/toolchain-*/bin/*" },
+	filetypes = {
+		"c",
+		"cpp",
+		"objc",
+		"objcpp",
+		"cuda",
+		"c.doxygen",
+		"cpp.doxygen",
+	},
+})
+
 local servers = {
 	"gopls",
 	"jdtls",
@@ -173,15 +186,10 @@ for _, server in pairs(servers) do
 		}
 	end
 
-	if "clangd" == server then
-		lsp_opts.cmd = { "clangd", "--query-driver=**/.platformio/packages/toolchain-*/bin/*" }
-	end
-
 	vim.lsp.config(server, {
 		capabilities = default_capabilities,
 		on_attach = lsp_opts.on_attach,
 		settings = lsp_opts.settings,
-		cmd = lsp_opts.cmd,
 	})
 	vim.lsp.enable(server)
 end
