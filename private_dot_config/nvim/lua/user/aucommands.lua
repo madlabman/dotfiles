@@ -149,3 +149,21 @@ vim.api.nvim_create_user_command("ToCheckSum", function()
 		start = last + 1
 	end
 end, { desc = "Checksum Ethereum address under cursor with cast" })
+
+-- :Gshow [rev] opens the current file at <rev> (default HEAD) in a vertical split
+vim.api.nvim_create_user_command("Gshow", function(args)
+	local rev = args.args ~= "" and args.args or "HEAD"
+	require("gitsigns").show(rev .. ":%", { open = "vsplit" })
+end, {
+	nargs = "?",
+	complete = function(arglead)
+		local dir = vim.fn.expand("%:p:h")
+		local refs = vim.fn.systemlist({ "git", "-C", dir, "for-each-ref", "--format=%(refname:short)" })
+		if vim.v.shell_error ~= 0 then
+			return {}
+		end
+		return vim.tbl_filter(function(ref)
+			return vim.startswith(ref, arglead)
+		end, refs)
+	end,
+})
