@@ -71,8 +71,11 @@ return {
 				group = group,
 				callback = function(event)
 					local buf = event.buf
-					local is_fff_preview = vim.api.nvim_buf_get_name(buf):match("fffile preview$") ~= nil
-					if vim.bo[buf].buftype ~= "" and not is_fff_preview then
+					local name = vim.api.nvim_buf_get_name(buf)
+					local is_fff_preview = name:match("fffile preview$") ~= nil
+					-- gitsigns revision buffers (:Gshow, :Gitsigns diffthis) are scratch buffers
+					local is_git_rev = vim.startswith(name, "gitsigns://")
+					if vim.bo[buf].buftype ~= "" and not is_fff_preview and not is_git_rev then
 						return
 					end
 					local lines = vim.api.nvim_buf_line_count(buf)
